@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_ops_work_item" model="ir.sequence">
+        <field name="name">Operations work item</field>
+        <field name="code">ops.work.item</field>
+        <field name="prefix">OPS/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_ops_work_item_company" model="ir.rule">
+        <field name="name">Work items by company</field>
+        <field name="model_id" ref="model_ops_work_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_ops_user'))]"/>
+    </record>
+</odoo>

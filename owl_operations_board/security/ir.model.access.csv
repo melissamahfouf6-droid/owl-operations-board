@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ops_work_item_user,ops.work.item user,model_ops_work_item,group_ops_user,1,1,1,0
+access_ops_work_item_manager,ops.work.item manager,model_ops_work_item,group_ops_manager,1,1,1,1
+access_ops_work_tag_user,ops.work.tag user,model_ops_work_tag,group_ops_user,1,0,0,0
+access_ops_work_tag_manager,ops.work.tag manager,model_ops_work_tag,group_ops_manager,1,1,1,1

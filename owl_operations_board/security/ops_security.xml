@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_ops" model="ir.module.category">
+        <field name="name">Operations</field>
+        <field name="sequence">22</field>
+    </record>
+
+    <record id="privilege_ops" model="res.groups.privilege">
+        <field name="name">Operations</field>
+        <field name="sequence">22</field>
+        <field name="category_id" ref="module_category_ops"/>
+    </record>
+
+    <record id="group_ops_user" model="res.groups">
+        <field name="name">Operator</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_ops"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can open the board and update work items for their companies.</field>
+    </record>
+
+    <record id="group_ops_manager" model="res.groups">
+        <field name="name">Supervisor</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_ops"/>
+        <field name="implied_ids" eval="[(4, ref('group_ops_user'))]"/>
+        <field name="comment">Can delete work items and manage tags.</field>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

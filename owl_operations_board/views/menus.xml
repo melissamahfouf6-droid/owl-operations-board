@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_ops_root" name="Operations" groups="group_ops_user" sequence="26"/>
+    <menuitem id="menu_ops_board" name="Board" parent="menu_ops_root" action="action_operations_board" sequence="1"/>
+    <menuitem id="menu_ops_items" name="Work items" parent="menu_ops_root" action="action_ops_work_item" sequence="2"/>
+    <menuitem id="menu_ops_tags" name="Tags" parent="menu_ops_root" action="action_ops_work_tag" groups="group_ops_manager" sequence="3"/>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="tag_receiving" model="ops.work.tag">
+        <field name="name">Receiving</field>
+        <field name="color">1</field>
+    </record>
+    <record id="tag_picking" model="ops.work.tag">
+        <field name="name">Picking</field>
+        <field name="color">4</field>
+    </record>
+    <record id="tag_maintenance" model="ops.work.tag">
+        <field name="name">Maintenance</field>
+        <field name="color">2</field>
+    </record>
+    <record id="tag_customer" model="ops.work.tag">
+        <field name="name">Customer</field>
+        <field name="color">9</field>
+    </record>
+</odoo>

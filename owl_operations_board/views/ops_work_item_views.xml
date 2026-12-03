@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ops_work_item_list" model="ir.ui.view">
+        <field name="name">ops.work.item.list</field>
+        <field name="model">ops.work.item</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overdue" decoration-muted="stage == 'done'">
+                <field name="reference"/>
+                <field name="name"/>
+                <field name="priority"/>
+                <field name="stage"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="sla_deadline"/>
+                <field name="is_overdue"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ops_work_item_form" model="ir.ui.view">
+        <field name="name">ops.work.item.form</field>
+        <field name="model">ops.work.item</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="stage" widget="statusbar" statusbar_visible="backlog,ready,in_progress,blocked,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="What needs to happen?"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reference"/>
+                            <field name="priority"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="sla_deadline"/>
+                            <field name="is_overdue"/>
+                            <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="blocker_reason" placeholder="Why is this stuck?" invisible="stage != 'blocked'" required="stage == 'blocked'"/>
+                        <field name="note" placeholder="Handoff notes for the next shift"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ops_work_item_search" model="ir.ui.view">
+        <field name="name">ops.work.item.search</field>
+        <field name="model">ops.work.item</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="reference"/>
+                <field name="user_id"/>
+                <field name="tag_ids"/>
+                <filter name="mine" string="My items" domain="[('user_id', '=', uid)]"/>
+                <filter name="blocked" string="Blocked" domain="[('stage', '=', 'blocked')]"/>
+                <filter name="open" string="Open" domain="[('stage', '!=', 'done')]"/>
+                <group>
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage'}"/>
+                    <filter name="group_user" string="Assignee" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_priority" string="Priority" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_ops_work_tag_list" model="ir.ui.view">
+        <field name="name">ops.work.tag.list</field>
+        <field name="model">ops.work.tag</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="color" widget="color_picker"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_ops_work_item" model="ir.actions.act_window">
+        <field name="name">Work items</field>
+        <field name="res_model">ops.work.item</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_ops_work_tag" model="ir.actions.act_window">
+        <field name="name">Tags</field>
+        <field name="res_model">ops.work.tag</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="action_operations_board" model="ir.actions.client">
+        <field name="name">Operations board</field>
+        <field name="tag">owl_operations_board</field>
+    </record>
+</odoo>

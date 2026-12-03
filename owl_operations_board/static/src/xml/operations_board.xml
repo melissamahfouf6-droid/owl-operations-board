@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="owl_operations_board.Board">
+        <div class="o_ops_board o_action">
+            <header class="o_ops_header">
+                <div>
+                    <p class="o_ops_kicker">Floor control</p>
+                    <h1>Operations board</h1>
+                    <p class="o_ops_lead">Live work across the floor. Stage changes are saved on the server.</p>
+                </div>
+                <div class="o_ops_header_actions">
+                    <span t-if="state.refreshing" class="o_ops_refreshing">Updating…</span>
+                    <button type="button" class="btn btn-secondary" t-on-click="onRefresh">Refresh</button>
+                    <button type="button" class="btn btn-primary" t-on-click="onNew">New item</button>
+                </div>
+            </header>
+
+            <KpiStrip kpis="state.kpis"/>
+
+            <BoardFilters
+                filters="state.filters"
+                users="state.users"
+                stages="stages"
+                priorities="priorities"
+                onSearch.bind="onSearch"
+                onPriority.bind="onPriority"
+                onAssignee.bind="onAssignee"
+                onStage.bind="onStage"/>
+
+            <div t-if="state.error" class="o_ops_error" role="alert">
+                <span t-esc="state.error"/>
+                <button type="button" class="btn btn-sm btn-light" t-on-click="onRefresh">Try again</button>
+            </div>
+
+            <div t-if="state.loading" class="o_ops_loading">Loading the board…</div>
+            <div t-else="" class="o_ops_columns">
+                <t t-foreach="columns" t-as="column" t-key="column.id">
+                    <section class="o_ops_column" t-att-data-stage="column.id">
+                        <header class="o_ops_column_head">
+                            <h2 t-esc="column.label"/>
+                            <span class="o_ops_count" t-esc="column.items.length"/>
+                        </header>
+                        <p t-if="!column.items.length" class="o_ops_empty">Nothing in this stage.</p>
+                        <t t-foreach="column.items" t-as="item" t-key="item.id">
+                            <WorkCard
+                                item="item"
+                                tagsById="tagsById"
+                                saving="state.savingId === item.id"
+                                onOpen.bind="openItem"
+                                onAdvance.bind="advanceItem"
+                                onBlock.bind="openBlock"/>
+                        </t>
+                    </section>
+                </t>
+            </div>
+
+            <WorkDrawer
+                t-if="state.drawer"
+                t-key="state.drawer.key"
+                mode="state.drawer.mode"
+                item="activeItem or false"
+                presetStage="state.drawer.presetStage"
+                users="state.users"
+                saving="state.saving"
+                error="state.drawerError"
+                onClose.bind="closeDrawer"
+                onSubmit.bind="onSubmit"/>
+        </div>
+    </t>
+
+    <t t-name="owl_operations_board.KpiStrip">
+        <section class="o_ops_kpis" aria-label="Board summary">
+            <div class="o_ops_kpi">
+                <span class="o_ops_kpi_value" t-esc="props.kpis.total_active"/>
+                <span class="o_ops_kpi_label">Active</span>
+            </div>
+            <div class="o_ops_kpi o_ops_kpi_alert">
+                <span class="o_ops_kpi_value" t-esc="props.kpis.overdue"/>
+                <span class="o_ops_kpi_label">Overdue</span>
+            </div>
+            <div class="o_ops_kpi">
+                <span class="o_ops_kpi_value" t-esc="props.kpis.blocked"/>
+                <span class="o_ops_kpi_label">Blocked</span>
+            </div>
+            <div class="o_ops_kpi">
+                <span class="o_ops_kpi_value"><t t-esc="props.kpis.completion_rate"/>%</span>
+                <span class="o_ops_kpi_label">Completion</span>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="owl_operations_board.Filters">
+        <div class="o_ops_filters">
+            <label class="o_ops_search">
+                <span class="visually-hidden">Search work items</span>
+                <input type="search" placeholder="Search work items" t-att-value="props.filters.query" t-on-input="(ev) => props.onSearch(ev)"/>
+            </label>
+            <label>
+                <span class="visually-hidden">Priority</span>
+                <select t-on-change="(ev) => props.onPriority(ev)">
+                    <option value="all" t-att-selected="props.filters.priority === 'all'">All priorities</option>
+                    <t t-foreach="props.priorities" t-as="priority" t-key="priority.id">
+                        <option t-att-value="priority.id" t-att-selected="props.filters.priority === priority.id" t-esc="priority.label"/>
+                    </t>
+                </select>
+            </label>
+            <label>
+                <span class="visually-hidden">Assignee</span>
+                <select t-on-change="(ev) => props.onAssignee(ev)">
+                    <option value="all" t-att-selected="props.filters.assignee === 'all'">All assignees</option>
+                    <option value="mine" t-att-selected="props.filters.assignee === 'mine'">Mine</option>
+                    <option value="unassigned" t-att-selected="props.filters.assignee === 'unassigned'">Unassigned</option>
+                    <t t-foreach="props.users" t-as="user" t-key="user.id">
+                        <option t-att-value="user.id" t-att-selected="isAssignee(user)" t-esc="user.name"/>
+                    </t>
+                </select>
+            </label>
+            <div class="o_ops_stages" role="toolbar" aria-label="Stage">
+                <button type="button" t-att-class="props.filters.stage === 'all' ? 'o_ops_chip o_ops_chip_on' : 'o_ops_chip'" t-on-click="() => props.onStage('all')">All stages</button>
+                <t t-foreach="props.stages" t-as="stage" t-key="stage.id">
+                    <button type="button" t-att-class="props.filters.stage === stage.id ? 'o_ops_chip o_ops_chip_on' : 'o_ops_chip'" t-on-click="() => props.onStage(stage.id)" t-esc="stage.label"/>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="owl_operations_board.Card">
+        <article t-on-click="() => props.onOpen(props.item)" t-attf-class="o_ops_card o_ops_priority_{{props.item.priority}} {{props.item.is_overdue ? 'o_ops_overdue' : ''}} {{props.item.stage === 'blocked' ? 'o_ops_blocked' : ''}}">
+            <header>
+                <span class="o_ops_ref" t-esc="props.item.reference"/>
+                <span class="o_ops_priority" t-esc="priorityLabel(props.item.priority)"/>
+            </header>
+            <h3 t-esc="props.item.name"/>
+            <p class="o_ops_meta">
+                <span t-esc="assignee"/>
+                <span t-att-class="props.item.is_overdue ? 'o_ops_due_late' : 'o_ops_due'" t-esc="formatDeadline(props.item.sla_deadline)"/>
+            </p>
+            <p t-if="props.item.blocker_reason" class="o_ops_blocker" t-esc="props.item.blocker_reason"/>
+            <div t-if="tags.length" class="o_ops_tags">
+                <span t-foreach="tags" t-as="tag" t-key="tag.id" t-attf-class="o_ops_tag o_ops_tag_{{tag.color}}" t-esc="tag.name"/>
+            </div>
+            <footer>
+                <button t-if="nextStage" type="button" class="btn btn-sm btn-secondary" t-att-disabled="props.saving" t-on-click.stop="() => props.onAdvance(props.item)">
+                    <t t-esc="nextStage.label"/>
+                </button>
+                <button t-if="props.item.stage !== 'blocked' &amp;&amp; props.item.stage !== 'done'" type="button" class="btn btn-sm btn-link" t-on-click.stop="() => props.onBlock(props.item)">Block</button>
+            </footer>
+        </article>
+    </t>
+
+    <t t-name="owl_operations_board.Drawer">
+        <div class="o_ops_drawer_wrap">
+            <button type="button" class="o_ops_backdrop" aria-label="Close details" t-on-click="() => props.onClose()"/>
+            <form class="o_ops_drawer" t-on-submit="submit">
+                <header>
+                    <h2 t-esc="props.mode === 'create' ? 'New work item' : (props.item ? props.item.reference : 'Work item')"/>
+                    <button type="button" class="btn btn-sm btn-secondary" t-on-click="() => props.onClose()">Close</button>
+                </header>
+                <div t-if="props.error" class="o_ops_error" role="alert" t-esc="props.error"/>
+                <label>Name
+                    <input required="required" t-model="form.name"/>
+                </label>
+                <label>Stage
+                    <select t-model="form.stage">
+                        <t t-foreach="stages" t-as="stage" t-key="stage.id">
+                            <option t-att-value="stage.id" t-esc="stage.label"/>
+                        </t>
+                    </select>
+                </label>
+                <label>Priority
+                    <select t-model="form.priority">
+                        <t t-foreach="priorities" t-as="priority" t-key="priority.id">
+                            <option t-att-value="priority.id" t-esc="priority.label"/>
+                        </t>
+                    </select>
+                </label>
+                <label>Assignee
+                    <select t-model="form.userId">
+                        <option value="">Unassigned</option>
+                        <t t-foreach="props.users" t-as="user" t-key="user.id">
+                            <option t-att-value="user.id" t-esc="user.name"/>
+                        </t>
+                    </select>
+                </label>
+                <label>SLA deadline
+                    <input type="datetime-local" t-model="form.deadline"/>
+                </label>
+                <label t-if="form.stage === 'blocked'">Blocker reason
+                    <textarea t-model="form.blocker" placeholder="What is holding this up?"/>
+                </label>
+                <label>Note
+                    <textarea t-model="form.note" placeholder="Handoff for the next shift"/>
+                </label>
+                <footer>
+                    <button type="submit" class="btn btn-primary" t-att-disabled="props.saving">
+                        <t t-esc="props.saving ? 'Saving…' : 'Save'"/>
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </t>
+
+</templates>
